@@ -13,27 +13,27 @@ class Analyzer:
             model = "llama-3.3-70b-versatile" if self.base_url and "groq" in self.base_url else "gpt-4o"
         
         prompt = f"""
-You are a senior software architect and technical auditor.
-Analyze the following software project based strictly on the provided metadata.
+You are a senior Android software architect and technical auditor.
+Analyze the following Kotlin-based Android project based strictly on the provided metadata.
 
 PROJECT METADATA:
 Project Type: {metadata.get('project_type')}
-Controllers: {metadata.get('controllers')}
-Services: {metadata.get('services')}
-Repositories: {metadata.get('repositories')}
-Entities: {metadata.get('entities')}
-ViewModels: {metadata.get('viewmodels')}
-Dependency Injection Used: {metadata.get('di_used')}
-Authentication Implemented: {metadata.get('auth_used')}
-Database Layer Present: {metadata.get('db_layer')}
-Exception Handling Layer: {metadata.get('exception_layer')}
-Testing Coverage Info: {metadata.get('testing_info')}
-Frameworks Detected: {metadata.get('frameworks')}
-Build Tools: {metadata.get('build_tools')}
+Activities/Fragments (Controllers): {metadata.get('controllers')}
+UseCases/Interactors/Services: {metadata.get('services')}
+Repositories/DataSources: {metadata.get('repositories')}
+Entities/Models/DTOs: {metadata.get('entities')}
+ViewModels/Presenters: {metadata.get('viewmodels')}
+Dependency Injection (Hilt/Koin/Dagger): {metadata.get('di_used')}
+Authentication (Firebase/JWT/OAuth): {metadata.get('auth_used')}
+Persistence Layer: {metadata.get('db_layer')}
+Exception/Error Handling: {metadata.get('exception_layer')}
+Testing Strategy: {metadata.get('testing_info')}
+Frameworks/Libraries Detected: {metadata.get('frameworks')}
+Build Configuration: {metadata.get('build_tools')}
 
 REQUIRED OUTPUT FORMAT (STRICT JSON):
 {{
-  "architecture_pattern_detected": "",
+  "architecture_pattern_detected": "e.g., MVVM, MVI, Clean Architecture",
   "architecture_maturity_score": 0,
   "scalability_score": 0,
   "maintainability_score": 0,
@@ -49,10 +49,10 @@ REQUIRED OUTPUT FORMAT (STRICT JSON):
     "short_term_improvements": [],
     "long_term_architecture_upgrades": []
   }},
-  "overall_assessment": ""
+  "overall_assessment": "Provide a detailed summary of the Android professional quality."
 }}
 
-Be critical and objective. Avoid fluff.
+Be critical and objective from an Android Best Practices perspective (Google's Recommended Architecture). Avoid fluff.
 """
         response = self.client.chat.completions.create(
             model=model,

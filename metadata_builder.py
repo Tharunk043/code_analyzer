@@ -31,60 +31,90 @@ class MetadataBuilder:
                 continue
 
             name = file_path.name
+            path_str = str(file_path).lower()
             
             # Identify components by naming convention/class declaration
-            if "Activity" in name or "Fragment" in name or "@Controller" in content:
+            # Using elif to prioritize more specific architectural components
+            if "Activity" in name or "Fragment" in name:
                 self.metadata["controllers"].append(name)
-            if "Service" in name:
-                self.metadata["services"].append(name)
-            if "Repository" in name:
-                self.metadata["repositories"].append(name)
-            if "Entity" in name or "@Entity" in content:
-                self.metadata["entities"].append(name)
-            if "ViewModel" in name:
+            
+            elif "ViewModel" in name or "Presenter" in name:
                 self.metadata["viewmodels"].append(name)
 
+            elif "UseCase" in name or "Interactor" in name:
+                self.metadata["services"].append(name) # Map UseCases to services for general structural view
+            
+            elif "Repository" in name or "DataSource" in name:
+                self.metadata["repositories"].append(name)
+            
+            elif "Service" in name:
+                self.metadata["services"].append(name)
+            
+            elif "Entity" in name or "@Entity" in content or "Model" in name or "Dto" in name:
+                self.metadata["entities"].append(name)
+
             # Detect DI
-            if "dagger" in content.lower() or "hilt" in content.lower() or "koin" in content.lower() or "@Inject" in content:
+            if any(term in content.lower() for term in ["dagger", "hilt", "koin", "@inject", "@provides", "@module"]):
                 self.metadata["di_used"] = True
                 if "hilt" in content.lower() and "Hilt" not in self.metadata["frameworks"]:
                     self.metadata["frameworks"].append("Hilt")
                 if "koin" in content.lower() and "Koin" not in self.metadata["frameworks"]:
                     self.metadata["frameworks"].append("Koin")
+                if "dagger" in content.lower() and "Hilt" not in content.lower() and "Dagger" not in self.metadata["frameworks"]:
+                    self.metadata["frameworks"].append("Dagger")
 
             # Detect Auth
-            if any(term in content.lower() for term in ["auth", "login", "token", "jwt", "oauth"]):
+            auth_terms = ["auth", "login", "token", "jwt", "oauth", "firebaseauth", "credentials"]
+            if any(term in content.lower() for term in auth_terms):
                 self.metadata["auth_used"] = True
 
             # Detect DB
-            if "room" in content.lower() or "@Dao" in content or "sqlite" in content.lower():
-                self.metadata["db_layer"] = "Room/SQLite"
-                if "Room" not in self.metadata["frameworks"]:
+            if any(term in content.lower() for term in ["room", "@dao", "sqlite", "datastore", "sharedpreferences"]):
+                self.metadata["db_layer"] = "Room/SQLite/DataStore"
+                if "room" in content.lower() and "Room" not in self.metadata["frameworks"]:
                     self.metadata["frameworks"].append("Room")
+                if "datastore" in content.lower() and "DataStore" not in self.metadata["frameworks"]:
+                    self.metadata["frameworks"].append("DataStore")
 
             # Detect Exception Handling
-            if "ExceptionHandler" in content or "@ControllerAdvice" in content or "CoroutineExceptionHandler" in content:
+            if any(term in content for term in ["CoroutineExceptionHandler", "try {", "Result.failure", "catch (e: Exception)"]):
                 self.metadata["exception_layer"] = True
 
-            # Detect Frameworks
-            if "retrofit" in content.lower():
-                if "Retrofit" not in self.metadata["frameworks"]:
-                    self.metadata["frameworks"].append("Retrofit")
-            if "compose" in content.lower():
-                if "Jetpack Compose" not in self.metadata["frameworks"]:
-                    self.metadata["frameworks"].append("Jetpack Compose")
+            # Detect Frameworks/Libraries
+            lib_map = {
+                "retrofit": "Retrofit",
+                "compose": "Jetpack Compose",
+                "navigation": "Navigation Component",
+                "coroutine": "Coroutines",
+                "flow": "Kotlin Flow",
+                "glide": "Glide",
+                "coil": "Coil",
+                "workmanager": "WorkManager",
+                "viewbinding": "ViewBinding",
+                "databinding": "DataBinding"
+            }
+            for key, val in lib_map.items():
+                if key in content.lower() and val not in self.metadata["frameworks"]:
+                    self.metadata["frameworks"].append(val)
 
             # Detect Build Tools
-            if "build.gradle" in name:
+            if "build.gradle" in name or "settings.gradle" in name:
                 if "Gradle" not in self.metadata["build_tools"]:
                     self.metadata["build_tools"].append("Gradle")
-            if "pom.xml" in name:
-                if "Maven" not in self.metadata["build_tools"]:
-                    self.metadata["build_tools"].append("Maven")
+            if "libs.versions.toml" in name:
+                if "Version Catalog" not in self.metadata["build_tools"]:
+                    self.metadata["build_tools"].append("Version Catalog")
 
             # Detect Testing
-            if "test" in str(file_path).lower():
+            if "test" in path_str:
                 self.metadata["testing_info"] = "Testing files detected"
+                if "junit" in content.lower() and "JUnit" not in self.metadata["frameworks"]:
+                    self.metadata["frameworks"].append("JUnit")
+                if "espresso" in content.lower() and "Espresso" not in self.metadata["frameworks"]:
+                    self.metadata["frameworks"].append("Espresso")
+                if "mockito" in content.lower() or "mockk" in content.lower():
+                    if "Mocking" not in self.metadata["frameworks"]:
+                        self.metadata["frameworks"].append("Mocking")
 
         # Unique the lists
         self.metadata["controllers"] = list(set(self.metadata["controllers"]))[:20] # Limit for token budget
