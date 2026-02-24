@@ -1,0 +1,32 @@
+{
+  "summary": "Comparison between two versions/projects.",
+  "metrics_evolution": {
+    "maturity": 1,
+    "scalability": -1,
+    "maintainability": 2,
+    "security": 0
+  },
+  "new_strengths": [
+    "Uses a build tool (Maven)"
+  ],
+  "new_weaknesses": [
+    "Lack of dependency injection",
+    "No exception handling",
+    "Unknown database layer"
+  ],
+  "resolved_risks": [
+    "Tight coupling and low cohesion due to lack of layers",
+    "Security vulnerabilities due to no authentication",
+    "Data inconsistencies due to unknown database handling"
+  ],
+  "added_capabilities": [
+    "Uses Maven for building"
+  ],
+  "roadmap_diff": {
+    "new_immediate_actions": [
+      "Implement dependency injection",
+      "Add basic exception handling",
+      "Assess and implement a suitable database layer"
+    ]
+  }
+}
